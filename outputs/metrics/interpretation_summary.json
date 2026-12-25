@@ -1,0 +1,187 @@
+{
+  "lr_reduced_features_note": "Dropped algebraically redundant t and b before refitting LR(Balanced) for cleaner coefficient signs.",
+  "lr_top_8_by_abs_coef": [
+    {
+      "feature": "total_Op",
+      "std_coef": 1.2427,
+      "abs_std_coef": 1.2427,
+      "odds_ratio_per_1sd": 3.4649
+    },
+    {
+      "feature": "v",
+      "std_coef": -1.1166,
+      "abs_std_coef": 1.1166,
+      "odds_ratio_per_1sd": 0.3274
+    },
+    {
+      "feature": "uniq_Opnd",
+      "std_coef": 0.8811,
+      "abs_std_coef": 0.8811,
+      "odds_ratio_per_1sd": 2.4135
+    },
+    {
+      "feature": "loc",
+      "std_coef": 0.7223,
+      "abs_std_coef": 0.7223,
+      "odds_ratio_per_1sd": 2.0591
+    },
+    {
+      "feature": "total_Opnd",
+      "std_coef": -0.6679,
+      "abs_std_coef": 0.6679,
+      "odds_ratio_per_1sd": 0.5128
+    },
+    {
+      "feature": "lOCode",
+      "std_coef": -0.3217,
+      "abs_std_coef": 0.3217,
+      "odds_ratio_per_1sd": 0.7249
+    },
+    {
+      "feature": "lOBlank",
+      "std_coef": 0.3192,
+      "abs_std_coef": 0.3192,
+      "odds_ratio_per_1sd": 1.376
+    },
+    {
+      "feature": "i",
+      "std_coef": -0.3042,
+      "abs_std_coef": 0.3042,
+      "odds_ratio_per_1sd": 0.7377
+    }
+  ],
+  "lr_top_8_by_perm_auc": [
+    {
+      "feature": "t",
+      "perm_auc_mean": 0.14604,
+      "perm_auc_std": 0.00963
+    },
+    {
+      "feature": "loc",
+      "perm_auc_mean": 0.14505,
+      "perm_auc_std": 0.01445
+    },
+    {
+      "feature": "total_Op",
+      "perm_auc_mean": 0.11291,
+      "perm_auc_std": 0.00927
+    },
+    {
+      "feature": "uniq_Opnd",
+      "perm_auc_mean": 0.08379,
+      "perm_auc_std": 0.00791
+    },
+    {
+      "feature": "v",
+      "perm_auc_mean": 0.06549,
+      "perm_auc_std": 0.00878
+    },
+    {
+      "feature": "total_Opnd",
+      "perm_auc_mean": 0.04768,
+      "perm_auc_std": 0.00858
+    },
+    {
+      "feature": "lOBlank",
+      "perm_auc_mean": 0.03793,
+      "perm_auc_std": 0.00608
+    },
+    {
+      "feature": "uniq_Op",
+      "perm_auc_mean": 0.03262,
+      "perm_auc_std": 0.00485
+    }
+  ],
+  "rf_top_8_by_perm_auc": [
+    {
+      "feature": "loc",
+      "perm_auc_mean": 0.03344,
+      "perm_auc_std": 0.00835,
+      "gini_importance": 0.1778
+    },
+    {
+      "feature": "lOBlank",
+      "perm_auc_mean": 0.02373,
+      "perm_auc_std": 0.00598,
+      "gini_importance": 0.08214
+    },
+    {
+      "feature": "uniq_Opnd",
+      "perm_auc_mean": 0.00334,
+      "perm_auc_std": 0.00157,
+      "gini_importance": 0.04222
+    },
+    {
+      "feature": "i",
+      "perm_auc_mean": 0.00318,
+      "perm_auc_std": 0.00186,
+      "gini_importance": 0.04274
+    },
+    {
+      "feature": "iv(g)",
+      "perm_auc_mean": 0.00289,
+      "perm_auc_std": 0.00119,
+      "gini_importance": 0.04429
+    },
+    {
+      "feature": "lOCode",
+      "perm_auc_mean": 0.00249,
+      "perm_auc_std": 0.00154,
+      "gini_importance": 0.06451
+    },
+    {
+      "feature": "branchCount",
+      "perm_auc_mean": 0.00225,
+      "perm_auc_std": 0.00077,
+      "gini_importance": 0.0472
+    },
+    {
+      "feature": "total_Opnd",
+      "perm_auc_mean": 0.00213,
+      "perm_auc_std": 0.00055,
+      "gini_importance": 0.03039
+    }
+  ],
+  "rf_top_8_by_gini": [
+    {
+      "feature": "loc",
+      "gini_importance": 0.1778,
+      "perm_auc_mean": 0.03344
+    },
+    {
+      "feature": "lOBlank",
+      "gini_importance": 0.08214,
+      "perm_auc_mean": 0.02373
+    },
+    {
+      "feature": "v",
+      "gini_importance": 0.06514,
+      "perm_auc_mean": -0.00106
+    },
+    {
+      "feature": "lOCode",
+      "gini_importance": 0.06451,
+      "perm_auc_mean": 0.00249
+    },
+    {
+      "feature": "v(g)",
+      "gini_importance": 0.04853,
+      "perm_auc_mean": 0.00135
+    },
+    {
+      "feature": "n",
+      "gini_importance": 0.04813,
+      "perm_auc_mean": -0.00038
+    },
+    {
+      "feature": "branchCount",
+      "gini_importance": 0.0472,
+      "perm_auc_mean": 0.00225
+    },
+    {
+      "feature": "total_Op",
+      "gini_importance": 0.0466,
+      "perm_auc_mean": -0.00108
+    }
+  ]
+}

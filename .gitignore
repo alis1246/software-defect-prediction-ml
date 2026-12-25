@@ -221,3 +221,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Generated serialized ML models (large, Python/sklearn version-specific; regenerate via src.run_all)
+outputs/models/
+
+# Raw and regenerable processed datasets (excluded from Git due to unclear SPDX license;
+# data/raw/jm1.arff.md5 is tracked and src/data_loader.py auto-downloads and verifies jm1.arff)
+data/raw/jm1.arff
+data/processed/*.csv
+
