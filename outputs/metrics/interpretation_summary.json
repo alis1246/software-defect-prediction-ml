@@ -52,44 +52,44 @@
   ],
   "lr_top_8_by_perm_auc": [
     {
-      "feature": "t",
-      "perm_auc_mean": 0.14604,
-      "perm_auc_std": 0.00963
+      "feature": "total_Op",
+      "perm_auc_mean": 0.16205,
+      "perm_auc_std": 0.00997
     },
     {
       "feature": "loc",
-      "perm_auc_mean": 0.14505,
-      "perm_auc_std": 0.01445
-    },
-    {
-      "feature": "total_Op",
-      "perm_auc_mean": 0.11291,
-      "perm_auc_std": 0.00927
+      "perm_auc_mean": 0.15297,
+      "perm_auc_std": 0.01464
     },
     {
       "feature": "uniq_Opnd",
-      "perm_auc_mean": 0.08379,
-      "perm_auc_std": 0.00791
+      "perm_auc_mean": 0.12626,
+      "perm_auc_std": 0.00921
     },
     {
       "feature": "v",
-      "perm_auc_mean": 0.06549,
-      "perm_auc_std": 0.00878
+      "perm_auc_mean": 0.07095,
+      "perm_auc_std": 0.00897
     },
     {
       "feature": "total_Opnd",
-      "perm_auc_mean": 0.04768,
-      "perm_auc_std": 0.00858
+      "perm_auc_mean": 0.04249,
+      "perm_auc_std": 0.00827
     },
     {
       "feature": "lOBlank",
-      "perm_auc_mean": 0.03793,
-      "perm_auc_std": 0.00608
+      "perm_auc_mean": 0.03731,
+      "perm_auc_std": 0.00611
     },
     {
       "feature": "uniq_Op",
-      "perm_auc_mean": 0.03262,
-      "perm_auc_std": 0.00485
+      "perm_auc_mean": 0.0174,
+      "perm_auc_std": 0.00345
+    },
+    {
+      "feature": "l",
+      "perm_auc_mean": 0.01366,
+      "perm_auc_std": 0.00394
     }
   ],
   "rf_top_8_by_perm_auc": [

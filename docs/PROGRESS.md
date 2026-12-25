@@ -40,22 +40,26 @@
   - Verified **0 mismatches** between `INTERNSHIP_REPORT.md` / `README.md` and saved CSV/JSON outputs; tightened rounding precision (`1.8×–1.9×` PR-AUC ratio, `0.006–0.021` CV-to-holdout drop, `300` vs. `400` trees note).
   - Added explicit callout distinguishing statistical significance (`FDR q < 0.05`) from practical effect size and multivariate predictive importance.
   - Audited dataset redistribution terms (OpenML `"Public"` label + PROMISE acknowledgment + contractor nuance) and checked all repository file sizes; added `outputs/models/` (~8.9 MB `rf_tuned_balanced.joblib`) to `.gitignore`.
-- [x] Completed Final Repository-Packaging Stage (Dec 25, 2026):
-  - Updated `load_raw_arff()` default to `download_if_missing=True` so fresh clones auto-download and MD5-verify `jm1.arff` automatically.
-  - Added `data/raw/jm1.arff` and `data/processed/*.csv` to `.gitignore` while keeping `data/raw/jm1.arff.md5` tracked (local datasets preserved untouched).
-  - Updated `README.md`, `docs/DATASET_VALIDATION.md`, and `docs/INTERNSHIP_REPORT.md` with dataset exclusion policy, attribution, and manual/auto download steps.
-  - Verified automatic download + MD5 verification + parsing (`10,885` rows) into a temporary directory when the raw file was absent.
-  - Confirmed `pytest -v` (`5/5 passed` in `5.41s`) and inspected the full `40`-file commit list via `git status --untracked-files=all --short`.
+- [x] Completed Independent Technical Audit (Dec 25, 2026 — university report work paused until Dec 29):
+  - Audited dataset downloading/checksum/ARFF parsing, cleaning/conflicts, preprocessing, train/test separation & group leakage, CV/tuning, threshold selection, metrics/stats, feature importance, test coverage, fresh-clone reproducibility, and doc/metric consistency.
+  - Fixed atomic temp-file download + MD5-before-replace + timeout in `src/data_loader.py` (prevents corrupt partial downloads from wedging future runs).
+  - Fixed explicit ragged-row validation in `load_raw_arff()` and index-safe `ValueError` sentinel checks in `prepare_base_clean()` (survives `python -O` and non-default DataFrame indices).
+  - Added exact CV fold-coverage assertion (`seen_counts == 1`) in `evaluate_cv()` (`src/train_evaluate.py`).
+  - Fixed `lr_permutation_importance.csv` in `src/interpret.py` to evaluate the 19-feature non-redundant model (matching `lr_coefficients.csv`) instead of the collinear 21-feature model where `t = e/18` produced a spurious `#1 t = 0.14604` vs `e = 0.01279` artifact; also added clear missing-model error message if run standalone.
+  - Expanded `tests/test_pipeline.py` from `5` to `10` tests (MD5 record consistency, corrupt MD5 rejection, ragged ARFF rejection, non-default index cleaning safety, non-negativity/finiteness across all variants, table row counts & non-redundant LR permutation columns).
+  - Visually inspected the remaining 3 figures (`03`, `04`, `06`) — all 13/13 figures verified.
+  - Re-ran `src.interpret` cleanly and confirmed `git status` / `git check-ignore` exclude raw/processed datasets and `.joblib` models.
 
 ## In Progress
 
-- None — ready for the user's first GitHub commit via GitHub Desktop.
+- None — technical phase verified and ready for **final technical freeze**.
 
-## Remaining Tasks (Dec 30 QA & Formatting Buffer)
+## Remaining Tasks
 
-- [ ] User commits & pushes the staged repository via GitHub Desktop.
-- [ ] User review of `docs/INTERNSHIP_REPORT.md` and adaptation into GSFC University's official Word/PDF report template (inserting university administrative pages, guide/company details, certificates).
-- [ ] Final submission packaging before December 31, 2026.
+- [ ] User commits & pushes the technical audit fixes via GitHub Desktop.
+- [ ] **Dec 29:** Resume GSFC University internship report preparation (paused per instruction).
+- [ ] **Dec 30:** QA, report formatting, and verification buffer.
+- [ ] **Dec 31:** Submission buffer only.
 
 ## Blockers / Risks
 

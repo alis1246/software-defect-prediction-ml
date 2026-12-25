@@ -93,7 +93,13 @@ def run_interpretation() -> dict[str, Any]:
     variants, _ = build_dataset_variants(raw_df)
     primary_df = variants["primary"]
 
-    split_npz = np.load(MODELS_DIR / "holdout_split.npz")
+    split_path = MODELS_DIR / "holdout_split.npz"
+    rf_model_path = MODELS_DIR / "rf_tuned_balanced.joblib"
+    if not split_path.exists() or not rf_model_path.exists():
+        raise FileNotFoundError(
+            "Saved model artifacts missing in outputs/models/. Run `python -m src.train_evaluate` first."
+        )
+    split_npz = np.load(split_path)
     train_idx = split_npz["train_idx"]
     test_idx = split_npz["test_idx"]
 
@@ -123,14 +129,20 @@ def run_interpretation() -> dict[str, Any]:
     ).sort_values("abs_std_coef", ascending=False).reset_index(drop=True)
     lr_coef_df.to_csv(METRICS_DIR / "lr_coefficients.csv", index=False)
 
-    # Also compute LR permutation importance on the full holdout model for direct comparison
-    lr_full = joblib.load(MODELS_DIR / "lr_balanced.joblib")
+    # Compute LR permutation importance on the same reduced (non-redundant t, b) model
+    # so exact collinearity (t = e/18) does not distort permutation drops via sign cancellation.
     lr_perm = permutation_importance(
-        lr_full, X_test, y_test, scoring="roc_auc", n_repeats=15, random_state=RANDOM_STATE, n_jobs=-1
+        lr_reduced,
+        X_test[reduced_cols],
+        y_test,
+        scoring="roc_auc",
+        n_repeats=15,
+        random_state=RANDOM_STATE,
+        n_jobs=-1,
     )
     lr_perm_df = pd.DataFrame(
         {
-            "feature": FEATURE_COLS,
+            "feature": reduced_cols,
             "perm_auc_mean": np.round(lr_perm.importances_mean, 5),
             "perm_auc_std": np.round(lr_perm.importances_std, 5),
         }
@@ -138,7 +150,7 @@ def run_interpretation() -> dict[str, Any]:
     lr_perm_df.to_csv(METRICS_DIR / "lr_permutation_importance.csv", index=False)
 
     # 2) Random Forest permutation importance (holdout) + Gini impurity importance (train)
-    rf_model = joblib.load(MODELS_DIR / "rf_tuned_balanced.joblib")
+    rf_model = joblib.load(rf_model_path)
     rf_gini = rf_model.named_steps["clf"].feature_importances_
     rf_perm = permutation_importance(
         rf_model, X_test, y_test, scoring="roc_auc", n_repeats=15, random_state=RANDOM_STATE, n_jobs=-1

@@ -151,6 +151,7 @@ def evaluate_cv(
 
     fold_metrics: list[dict[str, Any]] = []
     oof_probs = np.zeros(len(y), dtype=float)
+    seen_counts = np.zeros(len(y), dtype=int)
 
     for tr_idx, va_idx in splits:
         if use_group_cv:
@@ -161,7 +162,11 @@ def evaluate_cv(
         pipe.fit(X.iloc[tr_idx], y[tr_idx])
         probs = pipe.predict_proba(X.iloc[va_idx])[:, 1]
         oof_probs[va_idx] = probs
+        seen_counts[va_idx] += 1
         fold_metrics.append(compute_metrics(y[va_idx], probs, threshold=0.5))
+
+    if not (seen_counts == 1).all():
+        raise AssertionError("CV folds failed to cover every observation exactly once.")
 
     agg: dict[str, float] = {}
     for key in ["accuracy", "precision", "recall", "f1", "roc_auc", "pr_auc", "false_alarm_rate_pf"]:

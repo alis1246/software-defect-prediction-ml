@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
+import numpy as np
 import pandas as pd
+import pytest
 from sklearn.model_selection import StratifiedGroupKFold
 
 from src.data_loader import (
@@ -14,11 +17,14 @@ from src.data_loader import (
     PROCESSED_CSV_PATH,
     PROJECT_ROOT,
     RAW_ARFF_PATH,
+    REDUNDANT_COLS_FOR_LINEAR,
     TARGET_COL,
     build_dataset_variants,
     compute_md5,
+    ensure_raw_dataset,
     load_raw_arff,
     make_group_holdout_split,
+    prepare_base_clean,
 )
 
 FIGURES_DIR = PROJECT_ROOT / "outputs" / "figures"
@@ -126,3 +132,63 @@ def test_processed_csv_and_experiment_artifacts_exist_and_match() -> None:
     assert len(pngs) == 13, f"Expected 13 figures, found {len(pngs)}: {[p.name for p in pngs]}"
     for png in pngs:
         assert png.stat().st_size > 5000, f"Figure looks unexpectedly small: {png.name}"
+
+
+def test_md5_record_file_matches_constant() -> None:
+    md5_file = PROJECT_ROOT / "data" / "raw" / "jm1.arff.md5"
+    assert md5_file.exists(), "Tracked MD5 checksum file is missing."
+    recorded = md5_file.read_text(encoding="utf-8").splitlines()[0].split()[0].lower()
+    assert recorded == EXPECTED_MD5
+
+
+def test_ensure_raw_dataset_rejects_corrupt_checksum(tmp_path: Path) -> None:
+    corrupt = tmp_path / "jm1.arff"
+    corrupt.write_bytes(b"corrupted content")
+    with pytest.raises(ValueError, match="MD5 mismatch"):
+        ensure_raw_dataset(corrupt, download_if_missing=False)
+
+
+def test_load_raw_arff_rejects_ragged_row(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    header = ["@relation TEST"]
+    for col in FEATURE_COLS:
+        header.append(f"@attribute {col} numeric")
+    header.append(f"@attribute {TARGET_COL} {{false,true}}")
+    header.append("@data")
+    # Truncated row: only 21 values instead of 22
+    header.append(",".join(["1"] * len(FEATURE_COLS)))
+    bad_file = tmp_path / "bad.arff"
+    bad_file.write_text("\n".join(header), encoding="utf-8")
+
+    monkeypatch.setattr("src.data_loader.ensure_raw_dataset", lambda path, download_if_missing=True: path)
+    with pytest.raises(ValueError, match="Malformed ARFF row"):
+        load_raw_arff(bad_file, download_if_missing=False)
+
+
+def test_prepare_base_clean_handles_non_default_index() -> None:
+    raw = load_raw_arff()
+    reindexed = raw.copy()
+    reindexed.index = range(1000, 1000 + len(raw))
+    cleaned, stats = prepare_base_clean(reindexed)
+    assert stats["n_sentinel_removed"] == 2
+    assert stats["n_missing_rows_removed"] == 5
+    assert len(cleaned) == 10878
+
+
+def test_all_variants_finite_non_negative_and_lr_perm_non_redundant() -> None:
+    variants, _ = build_dataset_variants()
+    for name, df in variants.items():
+        arr = df[FEATURE_COLS].to_numpy(dtype=float)
+        assert not np.isnan(arr).any(), f"NaN found in variant {name}"
+        assert not np.isinf(arr).any(), f"Inf found in variant {name}"
+        assert (arr >= 0).all(), f"Negative value found in variant {name} (breaks log1p)"
+
+    cv_df = pd.read_csv(METRICS_DIR / "cv_results_primary.csv")
+    assert len(cv_df) == 6
+    sens_df = pd.read_csv(METRICS_DIR / "sensitivity_comparison.csv")
+    assert len(sens_df) == 10
+    ab_df = pd.read_csv(METRICS_DIR / "feature_ablations.csv")
+    assert len(ab_df) == 3
+
+    lr_perm_df = pd.read_csv(METRICS_DIR / "lr_permutation_importance.csv")
+    assert len(lr_perm_df) == len(FEATURE_COLS) - len(REDUNDANT_COLS_FOR_LINEAR)
+    assert not set(REDUNDANT_COLS_FOR_LINEAR) & set(lr_perm_df["feature"])

@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 from pathlib import Path
 from typing import Any
-from urllib.request import urlretrieve
+from urllib.request import urlopen
 
 import numpy as np
 import pandas as pd
@@ -72,13 +73,33 @@ def compute_md5(file_path: Path) -> str:
 def ensure_raw_dataset(
     raw_path: Path = RAW_ARFF_PATH,
     download_if_missing: bool = True,
+    timeout_seconds: int = 60,
 ) -> Path:
-    """Verify the raw ARFF exists and matches the expected MD5 checksum."""
+    """Verify the raw ARFF exists and matches the expected MD5 checksum.
+
+    Downloads atomically to a temporary file and validates MD5 before moving it
+    into place, so interrupted or corrupted downloads never leave a broken file
+    at `raw_path`.
+    """
     raw_path.parent.mkdir(parents=True, exist_ok=True)
     if not raw_path.exists():
         if not download_if_missing:
             raise FileNotFoundError(f"Raw dataset not found at {raw_path}")
-        urlretrieve(OPENML_URL, raw_path)
+        tmp_path = raw_path.with_suffix(raw_path.suffix + ".tmp")
+        try:
+            with urlopen(OPENML_URL, timeout=timeout_seconds) as resp, tmp_path.open("wb") as out:
+                shutil.copyfileobj(resp, out)
+            downloaded_md5 = compute_md5(tmp_path)
+            if downloaded_md5 != EXPECTED_MD5:
+                raise ValueError(
+                    f"Downloaded MD5 mismatch for {OPENML_URL}: "
+                    f"expected {EXPECTED_MD5}, got {downloaded_md5}"
+                )
+            tmp_path.replace(raw_path)
+        except Exception:
+            if tmp_path.exists():
+                tmp_path.unlink()
+            raise
 
     actual_md5 = compute_md5(raw_path)
     if actual_md5 != EXPECTED_MD5:
@@ -117,7 +138,12 @@ def load_raw_arff(
             elif low.startswith("@data"):
                 in_data = True
             elif in_data:
-                rows.append([item.strip() for item in line.split(",")])
+                parts = [item.strip() for item in line.split(",")]
+                if len(parts) != len(attributes):
+                    raise ValueError(
+                        f"Malformed ARFF row {len(rows)}: expected {len(attributes)} fields, got {len(parts)}"
+                    )
+                rows.append(parts)
 
     if not attributes or not rows:
         raise ValueError(f"Failed to parse attributes or rows from {raw_path}")
@@ -166,14 +192,17 @@ def add_halstead_zero_flag(df: pd.DataFrame) -> pd.Series:
 
 def prepare_base_clean(raw_df: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, Any]]:
     """Remove the 2 dummy sentinel rows and 5 rows containing missing '?' values."""
-    df = raw_df.copy()
+    df = raw_df.reset_index(drop=True).copy()
     n_raw = len(df)
 
     # Verify the two sentinel rows match expected anomalies before dropping
+    # (uses explicit ValueError instead of assert so checks survive `python -O`)
     row0 = df.iloc[0]
     row1 = df.iloc[1]
-    assert np.isclose(row0["loc"], 1.1) and row0[TARGET_COL] == 0, "Row 0 sentinel check failed"
-    assert (row1[FEATURE_COLS] == 1.0).all() and row1[TARGET_COL] == 1, "Row 1 sentinel check failed"
+    if not (np.isclose(row0["loc"], 1.1) and row0[TARGET_COL] == 0):
+        raise ValueError("Row 0 sentinel check failed; refusing to drop unexpected row.")
+    if not ((row1[FEATURE_COLS] == 1.0).all() and row1[TARGET_COL] == 1):
+        raise ValueError("Row 1 sentinel check failed; refusing to drop unexpected row.")
 
     df = df.drop(index=list(SENTINEL_ROW_INDICES)).copy()
     n_after_sentinel = len(df)
