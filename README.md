@@ -16,6 +16,12 @@ Developed as a GSFC University internship project (submission deadline: **Decemb
 
 ```text
 software-defect-prediction-ml/
+├── app/
+│   ├── __init__.py
+│   ├── core.py               # Model loading, strict 21-feature validation & inference
+│   └── streamlit_app.py      # Multi-page Streamlit UI (4 sections)
+├── .streamlit/
+│   └── config.toml           # Theme and headless/privacy defaults
 ├── data/
 │   ├── raw/                  # Tracked jm1.arff.md5; jm1.arff auto-downloaded & gitignored
 │   └── processed/            # Regenerable jm1_cleaned_primary.csv (gitignored)
@@ -34,8 +40,10 @@ software-defect-prediction-ml/
 │   ├── interpret.py          # LR coefficients & RF permutation importance (12–13)
 │   └── run_all.py            # Single-command end-to-end runner
 ├── tests/
+│   ├── test_app_core.py      # App validation, column-order & inference tests
 │   └── test_pipeline.py      # Integrity, leakage, and artifact checks
-├── requirements.txt          # Minimal pinned Python 3.14-compatible deps
+├── requirements.txt          # Minimal pinned Python 3.14-compatible ML deps
+├── requirements-app.txt      # Streamlit app dependency (layers on requirements.txt)
 └── README.md
 ```
 
@@ -54,6 +62,20 @@ python -m venv .venv
 # Run automated verification tests (after running the pipeline at least once)
 .\.venv\Scripts\python.exe -m pytest -v
 ```
+
+## Software Quality Analytics & Defect Prediction Platform (Streamlit App)
+
+An interactive Streamlit application wraps the frozen ML pipeline without modifying `src/train_evaluate.py`. It serves the two persisted, audited models (`rf_tuned_balanced.joblib` and `lr_balanced.joblib`) with four pages: **Analytics Dashboard**, **Individual Prediction**, **Batch CSV Prediction**, and **Model Intelligence**.
+
+```powershell
+# Install web app dependency (keeps ML requirements.txt untouched)
+.\.venv\Scripts\python.exe -m pip install -r requirements-app.txt
+
+# Launch the application locally
+.\.venv\Scripts\streamlit.exe run app/streamlit_app.py
+```
+
+*Note:* The **Analytics Dashboard** and **Model Intelligence** pages work immediately from tracked `outputs/metrics/` and `outputs/figures/`. Prediction pages require running `python -m src.run_all` once locally to generate the gitignored `.joblib` models. Predictions are probabilistic risk estimates, not bug guarantees.
 
 *Note:* If you prefer to download the dataset manually before running the pipeline:
 

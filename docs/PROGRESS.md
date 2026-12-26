@@ -50,13 +50,20 @@
   - Visually inspected the remaining 3 figures (`03`, `04`, `06`) — all 13/13 figures verified.
   - Re-ran `src.interpret` cleanly and confirmed `git status` / `git check-ignore` exclude raw/processed datasets and `.joblib` models.
 
+- [x] Built **Software Quality Analytics & Defect Prediction Platform** (Streamlit app, Dec 26, 2026) while keeping `src/`, `requirements.txt`, `outputs/metrics/`, `outputs/figures/`, and `tests/test_pipeline.py` completely frozen:
+  - Added `requirements-app.txt` (`streamlit==1.69.0`, native Python 3.14 Windows wheels), `.streamlit/config.toml`, `app/__init__.py`, `app/core.py` (strict 21-feature validation, fuzzy typo/case mismatch hints like `lOCodeAndComment` → `locCodeAndComment`, duplicate-header rejection, row-level invalid-row reporting, ID preservation, exact `FEATURE_COLS` ordering), and `app/streamlit_app.py` (4 polished pages: Analytics Dashboard, Individual Prediction, Batch CSV Prediction, Model Intelligence).
+  - Serves only the two existing persisted models (`rf_tuned_balanced.joblib` and `lr_balanced.joblib`) with documented thresholds (`0.50`, plus `0.52` for LR Balanced).
+  - Added `tests/test_app_core.py` (7 new tests); full suite passed **`17/17` in `6.66s`** (all 10 frozen pipeline tests intact).
+  - Live end-to-end browser QA on `http://localhost:8501` passed **all 4 pages** (including uploading a reversed-column mixed batch CSV with valid, zero-Halstead, and invalid rows) with 0 console errors and 0 Streamlit exceptions.
+  - Updated `README.md` with app architecture and launch commands.
+
 ## In Progress
 
-- None — technical phase verified and ready for **final technical freeze**.
+- None — technical ML pipeline and Streamlit application are complete and verified.
 
 ## Remaining Tasks
 
-- [ ] User commits & pushes the technical audit fixes via GitHub Desktop.
+- [ ] User commits & pushes the new application files via GitHub Desktop (datasets and `.joblib` models remain gitignored).
 - [ ] **Dec 29:** Resume GSFC University internship report preparation (paused per instruction).
 - [ ] **Dec 30:** QA, report formatting, and verification buffer.
 - [ ] **Dec 31:** Submission buffer only.
