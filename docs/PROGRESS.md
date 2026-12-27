@@ -4,7 +4,7 @@
 **Dataset:** NASA PROMISE JM1 (OpenML ID `1053`, MD5 `0c19aefce52ccb955d0de57e4c0fe8bf`)  
 **Institution / Purpose:** GSFC University Internship Project  
 **Submission Deadline:** **December 31, 2026**  
-**Last Updated:** December 25, 2026
+**Last Updated:** December 27, 2026
 
 ## Revised Hard Schedule
 
@@ -57,9 +57,42 @@
   - Live end-to-end browser QA on `http://localhost:8501` passed **all 4 pages** (including uploading a reversed-column mixed batch CSV with valid, zero-Halstead, and invalid rows) with 0 console errors and 0 Streamlit exceptions.
   - Updated `README.md` with app architecture and launch commands.
 
+- [x] Completed **UI Redesign & PDF Reporting Upgrade** (Dec 26, 2026 — `src/`, `requirements.txt`, `outputs/metrics/`, `outputs/figures/`, and `tests/test_pipeline.py` untouched):
+  - Created `app/theme.py` (teal palette `#005961` / `#168C89` / `#F3F8F7` / `#D9EFEC` / `#243B3D`, responsive CSS breakpoints, subtle transitions, Light default + Dark mode toggle, theme-aware Altair charts).
+  - Updated `.streamlit/config.toml` and completely redesigned `app/streamlit_app.py` across sidebar + all 4 sections with larger interactive charts, uniform KPI cards, prominent valid/invalid banners, and single-click PDF exports.
+  - Created `app/pdf_reports.py` (in-memory ReportLab PDFs: **17-section Full Analysis Report** embedding all 13 figures, and **Batch Prediction Report** with native vector charts, valid/invalid separation, zero-Halstead warnings, repeated headers, multi-page pagination, and 500-row PDF safety cap).
+  - Updated `requirements-app.txt` (`reportlab==5.2.0`, `pypdf==7.4.2`) and added `tests/test_pdf_reports.py` (`5` new tests; **`22/22` pytest passed** in `10.18s`).
+  - Visually inspected both generated PDFs (fixed `&amp;` canvas header escape and tightened 4-row batch PDF to `1` page; full PDF is `14` pages).
+  - Live browser QA verified Light Mode, Dark Mode, responsive `400×850` layout, batch CSV upload, and fixed 3 CSS contrast defects + empty bordered div above model selector (`0` exceptions, `0` console errors, `0` broken images).
+
+- [x] Completed **Final UI Refinement** (Dec 26, 2026 — `src/`, `requirements.txt`, `outputs/metrics/`, `outputs/figures/`, and `tests/test_pipeline.py` untouched):
+  - Replaced radio navigation with pure text-only native `st.sidebar.button` pills (zero emojis, zero icons, zero radio circles) and tightened sidebar-only spacing with clear always-visible `<<` / `>>` chevron contrast in both Light and Dark modes.
+  - Replaced Individual Prediction tabs with one continuous 21-metric responsive form (A. Prediction Configuration at top → B. Module Metrics under 4 headings → C. single `Run Defect Risk Prediction` button at bottom).
+  - Configured explicit `[server] maxUploadSize = 200` + pre-read byte-size/memory guards in `app/core.py`, standardised CSV-vs-PDF upload instructions (`Upload CSV for Batch Prediction` + `Supported format: CSV | Maximum file size: 200 MB`).
+  - Removed silent `500`/`300` Batch PDF row caps so **all** valid and invalid records export by default with repeated headers across pages (plus pre-generation warning when `total_rows > 2,500`).
+  - Locked all Altair charts (and PNG image frames) to crisp light `#FFFFFF` backgrounds regardless of Light/Dark app theme; added supported `pandas.Styler` dark-mode table cell styling.
+  - Aligned Model Intelligence `Download Full Analysis Report (PDF)` button with its neighbouring callout container (`st.container(key="intel_pdf_btn")`).
+  - Updated `tests/test_pdf_reports.py` (`23/23` pytest passed in `10.91s`, including verifying all `540` valid + `10` invalid rows in a multi-page Batch PDF) and verified live in browser across Desktop (`1440×900`), Tablet (`900×800`), Mobile (`400×850`), Light Mode, and Dark Mode.
+
+- [x] Completed **Visual Polish — Final UI Corrections** (Dec 26, 2026 — `src/`, `requirements.txt`, `outputs/metrics/`, `outputs/figures/`, and `tests/test_pipeline.py` untouched):
+  - Restored balanced sidebar-only spacing (`gap: 0.72rem`, `hr: 0.85rem`, `.status-pill-row: 0.28rem`, clean non-overlapping gaps across Brand → Workspace → Appearance → Artifact Health → Dataset Metadata) while preserving main-page spacing and crisp `<<`/`>>` chevrons in both themes.
+  - Fixed critical `[data-testid="stMain"]` tag-agnostic CSS selector bug (Streamlit `1.69` renders `<main data-testid="stMain">`, not `<div>`), restoring crisp contrast across normal, hover, active, focus, and disabled states for primary buttons (`#FFFFFF` on `#005961` light / `#0E8A86` dark), secondary buttons (`Reset to dataset medians`, `Clear all to 0.0`), and the CSV uploader `Upload` button.
+  - Removed duplicate nested outer borders on matplotlib PNG figures (`stImage`) and standardized uniform `12px` card radii with `overflow: hidden` on all Vega charts (`stVegaLiteChart`), eliminating right/bottom-edge clipping at `1440×900`, `900×800`, and `400×850`.
+  - Updated `tests/test_pdf_reports.py` (`23/23` pytest passed in `16.85s`) and verified **all 4 corrections PASS** in live browser QA across Light Mode and Dark Mode (`0` exceptions, `0` console errors).
+
+- [x] Completed **Final UI and Functional Bug Fixes** (Dec 27, 2026 — `src/`, `requirements.txt`, `outputs/metrics/`, `outputs/figures/`, and `tests/test_pipeline.py` untouched):
+  - **CSV Upload Investigation & Scoping:** Verified real valid (`valid_mixed_batch.csv`, HTTP `204`, 4 rows → 3 valid / 1 invalid) and invalid-schema (`invalid_schema_batch.csv`, missing `locCodeAndComment` hint, 0 exceptions) uploads work cleanly in Streamlit `1.69.0`. Scoped upload button CSS exclusively to `div[data-testid="stFileUploaderDropzone"] button[data-testid="stBaseButton-secondary"]`, preserved explicit `pointer-events: auto`, added Dark Mode React Aria ComboBox & uploaded file chip styling (no glaring white boxes).
+  - **Header/Section Corner Radii:** Identified fixed `60px` `<header data-testid="stHeader">` overlapped the top `21.6px` of `.page-header`; increased `[data-testid="stMain"] .block-container` `padding-top` to `4.35rem` and added explicit `12px` rounded borders on `div[data-testid="stForm"]` (`overflow: hidden`) so all 4 corners render cleanly across all pages and themes.
+  - **Tooltip `?` Icons & Number-Input Steppers:** Styled `span[data-testid="stTooltipIcon"] button` for high contrast in Light & Dark modes (sidebar & main). Unified all 21 `stNumberInput` `−`/`+` steppers (`stNumberInputStepDown` / `stNumberInputStepUp`), eliminating Dark Mode bright-white blocks and mismatched disabled-minus patches on `lOComment` & `locCodeAndComment` (median `0.00`).
+  - **Exact `locCodeAndComment` Verification:** Confirmed exact spelling across `FEATURE_COLS`, `FEATURE_GROUPS`, `FEATURE_DESCRIPTIONS`, CSV template, both persisted `.joblib` models, validator hints, and rendered DOM; added `test_exact_locCodeAndComment_spelling_everywhere`.
+  - **5-Fold CV Metric Comparison X-Axis Labels:** Added unambiguous two-line wrapped labels (`CV_MODEL_SHORT_LABELS` / `CV_MODEL_ORDER`) with horizontal orientation, expanded bottom margin, full model names in tooltips, and legend caption; added `test_cv_model_short_labels_unambiguous_and_complete`.
+  - **Model Intelligence PDF Card & Button Alignment:** Wrapped row in `st.container(key="intel_header_row")` with full flexbox `align-items: stretch` chain (including Streamlit `1.69`'s `div[data-testid="stLayoutWrapper"]`) for exact equal height and vertical centering, plus compact mobile stacking (`50px` min height).
+  - **Preset Buttons Width:** Adjusted column ratio on Individual Prediction so `"Reset to dataset medians"` never truncates at narrower widths.
+  - **Verification:** `25/25` pytest passed; live browser QA verified Light & Dark modes across Desktop (`1440×900`), Tablet (`900×800`), and Mobile (`400×850`) with `0` console errors and `0` Streamlit exceptions.
+
 ## In Progress
 
-- None — technical ML pipeline and Streamlit application are complete and verified.
+- None — final UI and functional bug fixes complete and verified.
 
 ## Remaining Tasks
 

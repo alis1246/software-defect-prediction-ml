@@ -25,6 +25,8 @@ from src.data_loader import (
 
 FIGURES_DIR = PROJECT_ROOT / "outputs" / "figures"
 MODELS_DIR = PROJECT_ROOT / "outputs" / "models"
+MAX_UPLOAD_MB = 200
+MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024
 
 
 @dataclass(frozen=True)
@@ -442,10 +444,21 @@ def read_uploaded_csv(file_bytes: bytes) -> pd.DataFrame:
     """Parse uploaded CSV bytes preserving raw strings so validation catches every anomaly."""
     if not file_bytes:
         raise ValueError("Uploaded file is empty.")
+    if len(file_bytes) > MAX_UPLOAD_BYTES:
+        size_mb = len(file_bytes) / (1024 * 1024)
+        raise ValueError(
+            f"Uploaded file ({size_mb:.1f} MB) exceeds the {MAX_UPLOAD_MB} MB limit. "
+            "Split the CSV into smaller batches and try again."
+        )
     try:
         text = file_bytes.decode("utf-8-sig")
     except UnicodeDecodeError as exc:
         raise ValueError("Uploaded file is not valid UTF-8 text CSV.") from exc
+    except MemoryError as exc:
+        raise ValueError(
+            f"Not enough memory to decode this CSV ({len(file_bytes) / (1024 * 1024):.1f} MB). "
+            "Try splitting it into smaller batches."
+        ) from exc
     # Keep duplicate column names visible (no silent .1 mangling when possible) and preserve strings
     df = pd.read_csv(io.StringIO(text), dtype=str, keep_default_na=False)
     # Check raw header line explicitly because pandas auto-renames duplicate column names

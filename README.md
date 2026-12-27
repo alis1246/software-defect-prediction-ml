@@ -19,9 +19,11 @@ software-defect-prediction-ml/
 ├── app/
 │   ├── __init__.py
 │   ├── core.py               # Model loading, strict 21-feature validation & inference
-│   └── streamlit_app.py      # Multi-page Streamlit UI (4 sections)
+│   ├── pdf_reports.py        # In-memory ReportLab PDF generators (Full & Batch)
+│   ├── streamlit_app.py      # Multi-page Streamlit UI (4 sections + PDF export)
+│   └── theme.py              # Teal light/dark design system & Altair chart theming
 ├── .streamlit/
-│   └── config.toml           # Theme and headless/privacy defaults
+│   └── config.toml           # Default teal light theme & privacy defaults
 ├── data/
 │   ├── raw/                  # Tracked jm1.arff.md5; jm1.arff auto-downloaded & gitignored
 │   └── processed/            # Regenerable jm1_cleaned_primary.csv (gitignored)
@@ -41,9 +43,10 @@ software-defect-prediction-ml/
 │   └── run_all.py            # Single-command end-to-end runner
 ├── tests/
 │   ├── test_app_core.py      # App validation, column-order & inference tests
+│   ├── test_pdf_reports.py   # Full/Batch PDF content, pagination & theme tests
 │   └── test_pipeline.py      # Integrity, leakage, and artifact checks
 ├── requirements.txt          # Minimal pinned Python 3.14-compatible ML deps
-├── requirements-app.txt      # Streamlit app dependency (layers on requirements.txt)
+├── requirements-app.txt      # Streamlit + ReportLab + pypdf app dependencies
 └── README.md
 ```
 
@@ -65,10 +68,15 @@ python -m venv .venv
 
 ## Software Quality Analytics & Defect Prediction Platform (Streamlit App)
 
-An interactive Streamlit application wraps the frozen ML pipeline without modifying `src/train_evaluate.py`. It serves the two persisted, audited models (`rf_tuned_balanced.joblib` and `lr_balanced.joblib`) with four pages: **Analytics Dashboard**, **Individual Prediction**, **Batch CSV Prediction**, and **Model Intelligence**.
+An interactive Streamlit application wraps the frozen ML pipeline without modifying `src/train_evaluate.py`. It uses a teal-and-white visual identity (`#005961` / `#168C89` / `#F3F8F7` / `#D9EFEC` / `#243B3D`) with a **Light / Dark mode toggle** (charts always retain crisp light backgrounds), text-only sidebar navigation, a single continuous 21-metric prediction form, explicit **200 MB CSV upload limit**, and in-memory **ReportLab PDF exports**:
+
+- **Download Full Analysis Report (PDF):** 17-section analytical report (cover page, methodology, metrics, all 13 embedded figures, sensitivity/ablations, limitations, and references). Separate from the GSFC University internship report.
+- **Download Batch Prediction Report (PDF):** Current batch metadata, prediction distribution charts, **all** valid-row predictions (never scores invalid rows), **all** invalid-row error explanations, zero-Halstead warnings, and multi-page pagination (with pre-generation warning for batches above 2,500 records).
+
+It serves the two persisted, audited models (`rf_tuned_balanced.joblib` and `lr_balanced.joblib`) across four pages: **Overview & Analytics**, **Individual Prediction**, **Batch CSV Prediction**, and **Model Intelligence**.
 
 ```powershell
-# Install web app dependency (keeps ML requirements.txt untouched)
+# Install web app & PDF dependencies (keeps ML requirements.txt untouched)
 .\.venv\Scripts\python.exe -m pip install -r requirements-app.txt
 
 # Launch the application locally

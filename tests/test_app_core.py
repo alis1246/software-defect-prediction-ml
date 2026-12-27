@@ -134,3 +134,26 @@ def test_batch_prediction_reorders_safely_preserves_id_and_reports_invalid_rows(
 def test_load_model_unknown_key_raises() -> None:
     with pytest.raises(KeyError):
         load_model("nonexistent_model")
+
+
+def test_exact_locCodeAndComment_spelling_everywhere() -> None:
+    from app.core import FEATURE_DESCRIPTIONS, FEATURE_GROUPS
+
+    assert "locCodeAndComment" in FEATURE_COLS
+    assert "lOCodeAndComment" not in FEATURE_COLS
+    assert "IOCodeAndComment" not in FEATURE_COLS
+
+    line_group_names = [feat for feat, _ in FEATURE_GROUPS["Line Count Breakdown"]]
+    assert "locCodeAndComment" in line_group_names
+    assert "lOCodeAndComment" not in line_group_names
+    assert "locCodeAndComment" in FEATURE_DESCRIPTIONS
+
+    tpl_cols = list(pd.read_csv(pd.io.common.BytesIO(build_csv_template_bytes())).columns)
+    assert "locCodeAndComment" in tpl_cols
+    assert "lOCodeAndComment" not in tpl_cols
+
+    for key, spec in MODEL_SPECS.items():
+        if spec.artifact_path.exists():
+            model = load_model(key)
+            assert "locCodeAndComment" in list(model.feature_names_in_)
+            assert "lOCodeAndComment" not in list(model.feature_names_in_)
